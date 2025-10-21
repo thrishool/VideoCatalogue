@@ -1,0 +1,33 @@
+﻿@model VideoCatalogue.Controllers.HomeIndexViewModel
+
+@{
+    Layout = null;
+}
+
+<h3>Available Videos Catalogue</h3>
+<p class="text-muted">Click a row to play the video.</p>
+
+@if (!Model.VideoFiles.Any())
+{
+    <div class="alert alert-info">The Catalogue is empty. Use the upload form to add videos.</div>
+}
+else
+{
+    <table id="catalogueTable" class="table table-hover border table-striped">
+        <thead class="thead-dark">
+            <tr style="border-width:1px">
+                <th>File Name</th>
+                <th>File Size (KB)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var file in Model.VideoFiles)
+            {
+                <tr data-videourl="@file.Url" data-filename="@file.FileName" style="cursor: pointer; border-width:1px">
+                    <td>@file.FileName</td>
+                    <td>@file.FileSizeKB.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

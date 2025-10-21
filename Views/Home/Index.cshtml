@@ -1,0 +1,91 @@
+﻿@model VideoCatalogue.Controllers.HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "Video Catalogue and Uploader";
+}
+
+<div class="container mt-5">
+    <div class="d-flex mb-4">
+        <button id="showCatalogueBtn" class="btn btn-primary mx-2">View Catalogue</button>
+        <button id="showUploadBtn" class="btn btn-secondary mx-2">Upload Files</button>
+    </div>
+
+    <hr />
+
+    <div id="contentContainer">
+        @* Partial view content loads here *@
+    </div>
+
+    @* Video playback area *@
+    <div id="videoPlayerContainer" class="mt-4" style="display:none;">
+        <h3 class="text-center">Now Playing: <span id="playingFileName"></span></h3>
+        <video id="videoPlayer" controls width="100%" height="auto" class="shadow-lg"></video>
+        <hr />
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            function loadPartialView(viewName) {
+                $('#showCatalogueBtn').removeClass('btn-success').addClass('btn-primary');
+                $('#showUploadBtn').removeClass('btn-success').addClass('btn-secondary');
+
+                if (viewName === 'Catalogue') {
+                    $('#showCatalogueBtn').removeClass('btn-primary').addClass('btn-success');
+                } else {
+                    $('#showUploadBtn').removeClass('btn-secondary').addClass('btn-success');
+                }
+
+                // Call the controller method to fetch and load the partial view
+                // Correct code - This sends a GET request
+                $('#contentContainer').load('@Url.Action("LoadPartial", "Home")?viewName=' + viewName);
+            }
+
+            // Check for initial state and show alerts
+            var initialView = '@Model.ActiveView';
+
+            var uploadSuccess = @(Model.UploadSuccess.HasValue ? Model.UploadSuccess.Value.ToString().ToLower() : "null");
+            var uploadError = '@Html.Raw(Model.UploadError)';
+
+            if (uploadSuccess === true) {
+                alert('Success: File(s) uploaded successfully!');
+            } else if (uploadError) {
+                alert('Upload Error: ' + uploadError);
+            }
+
+            loadPartialView(initialView);
+
+
+            // Button click handlers
+            $('#showCatalogueBtn').on('click', function () {
+                loadPartialView('Catalogue');
+                $('#videoPlayerContainer').hide();
+            });
+
+            $('#showUploadBtn').on('click', function () {
+                loadPartialView('UploadForm');
+                $('#videoPlayerContainer').hide();
+            });
+
+            // Event delegation for catalogue row clicks
+            $(document).on('click', '#catalogueTable tbody tr', function () {
+                var url = $(this).data('videourl');
+                var fileName = $(this).data('filename');
+
+                var videoPlayer = $('#videoPlayer');
+                videoPlayer.attr('src', url);
+                videoPlayer[0].load();
+                videoPlayer[0].play();
+
+                $('#playingFileName').text(fileName);
+                $('#videoPlayerContainer').show();
+
+                $('html, body').animate({
+                    scrollTop: $('#videoPlayerContainer').offset().top
+                }, 500);
+            });
+        });
+    </script>
+}

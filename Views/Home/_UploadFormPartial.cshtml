@@ -1,0 +1,78 @@
+﻿@{
+    Layout = null;
+}
+
+<h3>Upload New MP4 Videos</h3>
+<p class="text-info">Maximum total file size for all selected files is 200MB.</p>
+
+<form id="uploadForm" class="p-3 border rounded shadow-sm">
+    <div class="form-group mb-3" style="border-width:1px>
+        <label for="videoFiles" class="form-label">Choose MP4 Files:</label>
+        <input type="file" class="form-control" id="videoFiles" name="files" accept=".mp4" multiple required>
+    </div>
+    <button type="submit" id="uploadButton" class="btn btn-success" style="border-width:1px">
+        <span id="uploadButtonText">Upload Video(s)</span>
+        <span id="spinner" class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display:none;"></span>
+    </button>
+</form>
+
+<div id="uploadMessage" class="mt-3" style="display: none;"></div>
+
+<script>
+    $('#uploadForm').on('submit', function (e) {
+        e.preventDefault();
+
+        var files = $('#videoFiles')[0].files;
+        if (files.length === 0) {
+            alert("Please select one or more MP4 files to upload.");
+            return;
+        }
+
+        // Client-side MP4 check
+        for (var i = 0; i < files.length; i++) {
+            if (!files[i].name.toLowerCase().endsWith(".mp4")) {
+                alert("Only MP4 files are allowed. Please check your selection.");
+                return;
+            }
+        }
+
+        // Show loading state
+        $('#uploadButtonText').hide();
+        $('#spinner').show();
+        $('#uploadButton').prop('disabled', true);
+        $('#uploadMessage').hide().removeClass('alert-danger alert-success');
+
+        var formData = new FormData(this);
+
+        $.ajax({
+            url: '@Url.Action("Post", "Upload", new { Area = "" })', // API endpoint
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                // On success, redirect to the Index action with a success flag
+                window.location.href = '@Url.Action("Index", "Home", new { uploadSuccess = true })';
+            },
+            error: function (xhr, status, error) {
+
+                var errorMessage = "An unknown error occurred during upload.";
+                if (xhr.status === 413) {
+                    errorMessage = "Upload failed: Total file size exceeds the 200MB limit.";
+                } else if (xhr.responseJSON && xhr.responseJSON.detail) {
+                    errorMessage = xhr.responseJSON.detail;
+                } else if (xhr.responseText) {
+                    errorMessage = xhr.responseText.replace(/"/g, '');
+                }
+
+                // Reset state
+                $('#uploadButtonText').show();
+                $('#spinner').hide();
+                $('#uploadButton').prop('disabled', false);
+
+                // Show error message to user
+                $('#uploadMessage').addClass('alert-danger').text('Upload Error: ' + errorMessage).show();
+            }
+        });
+    });
+</script>

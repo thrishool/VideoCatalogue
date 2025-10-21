@@ -1,0 +1,74 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Video Catalogue</title>
+    <script type="importmap"></script>
+    <link href="~/css/bootstrap.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <h1 class="navbar-header">Video Catalogue</h1>
+                    <div style="text-align:right">
+                        <div class="form-check form-switch ms-3">
+                            <label class="form-check-label text small" for="darkModeSwitch" id="darkModeLabel">In Light Mode</label>
+                            <input class="form-check-input small" type="checkbox" id="darkModeSwitch" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <script>
+            const themeDarkModeSwitch = document.getElementById('darkModeSwitch');
+            const themeDarkModeLabel = document.getElementById('darkModeLabel');
+            const htmlElement = document.documentElement;
+
+            themeDarkModeSwitch.addEventListener('click', () => {
+                if (htmlElement.getAttribute('data-bs-theme') === 'light') {
+                    htmlElement.setAttribute('data-bs-theme', 'dark');
+                    themeDarkModeLabel.innerHTML = 'In Dark Mode';
+                } else {
+                    htmlElement.setAttribute('data-bs-theme', 'light');
+                    themeDarkModeLabel.innerHTML = 'In Light Mode';
+                }
+            });
+        </script>
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2025 - Video Catalogue - by Kumar Thrishool
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeLink = document.getElementById('theme-link');
+            const themeSwitcher = document.getElementById('theme-switcher');
+
+            // Get saved theme or default to 'light'
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            themeLink.href = `/css/themes/theme-${savedTheme}.css`;
+            themeSwitcher.value = savedTheme;
+
+            themeSwitcher.addEventListener('change', (event) => {
+                const newTheme = event.target.value;
+                themeLink.href = `/css/themes/theme-${newTheme}.css`;
+                localStorage.setItem('theme', newTheme);
+            });
+        });
+    </script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
